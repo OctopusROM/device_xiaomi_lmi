@@ -126,6 +126,8 @@ vendor/lib64/libalCFR.so
 vendor/lib64/libalLDC.so
 vendor/lib64/libalhLDC.so
 vendor/lib64/libarcdualcamsat.so
+# smoothtransition SAT wrapper from macka69/vendor_xiaomi_lmi (a2fd8d9).
+vendor/lib64/libarcsat.so|0d86e1503e827c0f6e2f2350c4953a9faa42c363
 vendor/lib64/libarcsoft_beautyshot.so
 vendor/lib64/libarcsoft_bodyslim.so
 vendor/lib64/libarcsoft_distortion_correction.so
