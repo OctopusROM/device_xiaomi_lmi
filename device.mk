@@ -31,6 +31,7 @@ TARGET_SCREEN_WIDTH := 1080
 
 # Camera
 $(call inherit-product, $(LOCAL_PATH)/miuicamera.mk)
+$(call soong_config_set_bool,camera,override_format_from_reserved,true)
 
 PRODUCT_PACKAGES += \
     libMegviiFacepp-0.5.2 \
