@@ -6,3 +6,8 @@
 
 soong_namespace {
 }
+
+filegroup {
+    name: "lmi_dolby_codec2_performance",
+    srcs: ["dolby/media_codecs_performance_c2.xml"],
+}

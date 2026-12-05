@@ -9,6 +9,12 @@ include device/xiaomi/sm8250-common/BoardConfigCommon.mk
 
 DEVICE_PATH := device/xiaomi/lmi
 
+include $(DEVICE_PATH)/dolby/config.mk
+ifeq ($(TARGET_LMI_DOLBY),true)
+BOARD_VENDOR_SEPOLICY_DIRS += hardware/dolby/sepolicy/vendor
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += hardware/dolby/dolby_framework_matrix.xml
+endif
+
 # MIUI Camera's legacy vendor makefile installs its prebuilt ELF files directly.
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 

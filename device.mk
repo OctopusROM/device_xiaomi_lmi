@@ -10,6 +10,12 @@ TARGET_HAS_UDFPS := true
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/fts_ts.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/fts_ts.idc
 
+# Install lmi's Dolby audio configs before the common copies of the same files.
+include $(LOCAL_PATH)/dolby/config.mk
+ifeq ($(TARGET_LMI_DOLBY),true)
+include $(LOCAL_PATH)/dolby/product.mk
+endif
+
 # Inherit from sm8250-common
 $(call inherit-product, device/xiaomi/sm8250-common/kona.mk)
 
