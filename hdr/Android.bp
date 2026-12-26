@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+
+java_library {
+    name: "lmi-hdr-service",
+    srcs: ["src/**/*.java"],
+    libs: ["services"],
+    installable: true,
+    system_ext_specific: true,
+}

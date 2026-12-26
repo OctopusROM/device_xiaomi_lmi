@@ -1,0 +1,1 @@
+genfscon sysfs /devices/platform/soc/soc:qcom,dsi-display-primary/hdr_hbm u:object_r:vendor_sysfs_lmi_hdr_hbm:s0

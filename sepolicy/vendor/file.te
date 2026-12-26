@@ -1,2 +1,4 @@
 # Map the legacy MiSys name to the common tree's camera persist label.
 typealias vendor_persist_camera_file alias camera_persist_file;
+
+type vendor_sysfs_lmi_hdr_hbm, fs_type, sysfs_type;

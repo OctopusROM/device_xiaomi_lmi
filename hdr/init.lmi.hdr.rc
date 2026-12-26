@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
+on boot
+    chown system system /sys/devices/platform/soc/soc:qcom,dsi-display-primary/hdr_hbm
+    chmod 0600 /sys/devices/platform/soc/soc:qcom,dsi-display-primary/hdr_hbm

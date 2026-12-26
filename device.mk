@@ -53,7 +53,11 @@ PRODUCT_PACKAGES += \
 
 # Display configuration
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/displayconfig/display_port_129.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_port_129.xml
+    $(LOCAL_PATH)/configs/displayconfig/display_port_129.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_port_129.xml \
+    $(LOCAL_PATH)/hdr/init.lmi.hdr.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.lmi.hdr.rc
+
+PRODUCT_PACKAGES += lmi-hdr-service
+PRODUCT_SYSTEM_SERVER_JARS += system_ext:lmi-hdr-service
 
 # Init
 $(call soong_config_set,xiaomi_kona,variant_lib,//$(LOCAL_PATH):libvariant_xiaomi_lmi)

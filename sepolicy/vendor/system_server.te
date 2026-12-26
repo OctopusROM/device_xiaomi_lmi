@@ -1,0 +1,2 @@
+# Only the J11 HDR request. The existing graphics policy covers backlight observation.
+allow system_server vendor_sysfs_lmi_hdr_hbm:file { getattr open write };
