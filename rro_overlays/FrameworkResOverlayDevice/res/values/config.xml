@@ -25,75 +25,162 @@
          Software implementation will be used if config_hardware_auto_brightness_available is not set -->
     <bool name="config_automatic_brightness_available">true</bool>
 
-    <!-- Array of light sensor lux values to define our levels for auto backlight brightness support.
-         The N entries of this array define N + 1 control points as follows:
-         (1-based arrays)
-
-         Point 1:            (0, value[1]):             lux <= 0
-         Point 2:     (level[1], value[2]):  0        < lux <= level[1]
-         Point 3:     (level[2], value[3]):  level[2] < lux <= level[3]
-         ...
-         Point N+1: (level[N], value[N+1]):  level[N] < lux
-
-         The control points must be strictly increasing.  Each control point
-         corresponds to an entry in the brightness backlight values arrays.
-         For example, if lux == level[1] (first element of the levels array)
-         then the brightness will be determined by value[2] (second element
-         of the brightness values array).
-
-         Spline interpolation is used to determine the auto-brightness
-         backlight values for lux levels between these control points.
-
-         Must be overridden in platform specific overlays -->
+    <!-- LMI V14.0.5.0.SJKCNXM AospFrameworkResOverlay, with implicit 0 lux.
+         Keep all 58 stock points. Sample the stock spline at 3 lux and at
+         14 more points between 2200 and 3500 lux where the J11 calibration
+         would otherwise distort the interpolated backlight. -->
     <integer-array name="config_autoBrightnessLevels">
         <item>1</item>
+        <item>2</item>
+        <item>3</item>
         <item>4</item>
-        <item>12</item>
+        <item>6</item>
+        <item>8</item>
+        <item>10</item>
+        <item>15</item>
         <item>20</item>
+        <item>25</item>
+        <item>30</item>
+        <item>35</item>
         <item>40</item>
+        <item>45</item>
+        <item>50</item>
+        <item>55</item>
+        <item>60</item>
         <item>65</item>
+        <item>70</item>
+        <item>75</item>
+        <item>80</item>
+        <item>85</item>
+        <item>90</item>
         <item>95</item>
+        <item>100</item>
+        <item>120</item>
         <item>140</item>
+        <item>160</item>
+        <item>180</item>
         <item>200</item>
-        <item>350</item>
-        <item>650</item>
+        <item>220</item>
+        <item>240</item>
+        <item>260</item>
+        <item>280</item>
+        <item>300</item>
+        <item>320</item>
+        <item>340</item>
+        <item>360</item>
+        <item>380</item>
+        <item>400</item>
+        <item>420</item>
+        <item>440</item>
+        <item>460</item>
+        <item>480</item>
+        <item>500</item>
+        <item>700</item>
+        <item>900</item>
+        <item>1100</item>
         <item>1300</item>
-        <item>2000</item>
-        <item>3300</item>
-        <item>6000</item>
-        <item>10000</item>
+        <item>1500</item>
+        <item>1700</item>
+        <item>1900</item>
+        <item>2200</item>
+        <item>2350</item>
+        <item>2405</item>
+        <item>2500</item>
+        <item>2750</item>
+        <item>2850</item>
+        <item>2905</item>
+        <item>2930</item>
+        <item>2945</item>
+        <item>3000</item>
+        <item>3050</item>
+        <item>3065</item>
+        <item>3080</item>
+        <item>3110</item>
+        <item>3190</item>
+        <item>3260</item>
+        <item>3355</item>
+        <item>3500</item>
+        <item>4000</item>
+        <item>4500</item>
     </integer-array>
 
-    <!-- Array of desired screen brightness in nits corresponding to the lux values
-         in the config_autoBrightnessLevels array. As with config_screenBrightnessMinimumNits and
-         config_screenBrightnessMaximumNits, the display brightness is defined as the measured
-         brightness of an all-white image.
-
-         If this is defined then:
-            - config_autoBrightnessLcdBacklightValues should not be defined
-            - config_screenBrightnessNits must be defined
-            - config_screenBrightnessBacklight must be defined
-
-         This array should have size one greater than the size of the config_autoBrightnessLevels
-         array. The brightness values must be non-negative and non-decreasing. This must be
-         overridden in platform specific overlays -->
+    <!-- Match MIUI's normalized backlight (nits - 500/2047) / (500 - 500/2047).
+         Invert the physical mapper's nits/brightness round trip and the panel
+         backlight spline below, with the minimum clamped to 2. Copying MIUI's
+         nominal nits directly would clip the 434-nit point at 3000 lux. -->
     <array name="config_autoBrightnessDisplayValuesNits">
-        <item>3.5077</item>
-        <item>6.8394</item>
-        <item>15.2619</item>
-        <item>30.2619</item>
-        <item>40.671</item>
-        <item>52.3019</item>
-        <item>65.2512</item>
-        <item>77.37</item>
-        <item>90.152</item>
-        <item>100.297</item>
-        <item>110.385</item>
-        <item>135.064</item>
-        <item>160.5179</item>
-        <item>195.0267</item>
-        <item>380.2814</item>
-        <item>409.2867</item>
+        <item>4.7400</item>
+        <item>4.7400</item>
+        <item>4.7400</item>
+        <item>7.8381</item>
+        <item>15.9944</item>
+        <item>22.0237</item>
+        <item>28.3269</item>
+        <item>30.7930</item>
+        <item>41.1126</item>
+        <item>52.6010</item>
+        <item>66.9266</item>
+        <item>71.0891</item>
+        <item>71.9201</item>
+        <item>71.9201</item>
+        <item>71.9201</item>
+        <item>72.7532</item>
+        <item>72.7532</item>
+        <item>72.7532</item>
+        <item>73.5894</item>
+        <item>73.5894</item>
+        <item>74.4302</item>
+        <item>74.4302</item>
+        <item>74.4302</item>
+        <item>74.4302</item>
+        <item>75.2770</item>
+        <item>75.2770</item>
+        <item>76.1315</item>
+        <item>77.8525</item>
+        <item>78.7182</item>
+        <item>79.5880</item>
+        <item>81.3440</item>
+        <item>82.2320</item>
+        <item>84.0345</item>
+        <item>84.9535</item>
+        <item>86.8739</item>
+        <item>87.8698</item>
+        <item>88.8774</item>
+        <item>91.8558</item>
+        <item>92.8016</item>
+        <item>93.7153</item>
+        <item>95.4474</item>
+        <item>96.2780</item>
+        <item>97.9043</item>
+        <item>98.7091</item>
+        <item>100.3184</item>
+        <item>101.9482</item>
+        <item>117.7487</item>
+        <item>132.0420</item>
+        <item>153.0720</item>
+        <item>173.3799</item>
+        <item>190.3436</item>
+        <item>216.4493</item>
+        <item>235.5317</item>
+        <item>247.9456</item>
+        <item>276.9659</item>
+        <item>293.4515</item>
+        <item>313.5217</item>
+        <item>342.5665</item>
+        <item>351.9225</item>
+        <item>358.1377</item>
+        <item>361.8325</item>
+        <item>364.3575</item>
+        <item>407.6462</item>
+        <item>413.8545</item>
+        <item>414.1692</item>
+        <item>414.5171</item>
+        <item>416.2019</item>
+        <item>418.5065</item>
+        <item>420.9287</item>
+        <item>425.2595</item>
+        <item>427.6287</item>
+        <item>427.6287</item>
         <item>427.6287</item>
     </array>
 
@@ -250,86 +337,14 @@
         <item>255</item>
     </integer-array>
 
-    <!-- Array of hysteresis constraint values for brightening, represented as tenths of a
-         percent. The length of this array is assumed to be one greater than
-         config_dynamicHysteresisLuxLevels. The brightening threshold is calculated as
-         lux * (1.0f + CONSTRAINT_VALUE). When the current lux is higher than this threshold,
-         the screen brightness is recalculated. See the config_dynamicHysteresisLuxLevels
-         description for how the constraint value is chosen. -->
-    <integer-array name="config_dynamicHysteresisBrightLevels">
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>250</item>
-        <item>300</item>
-        <item>300</item>
-        <item>300</item>
-        <item>300</item>
-        <item>300</item>
-        <item>300</item>
-        <item>400</item>
-        <item>500</item>
+    <!-- As on MIUI, apply hysteresis to ambient lux (display_port_129.xml)
+         without a second dead band on the resulting screen brightness. -->
+    <integer-array name="config_screenBrighteningThresholds">
+        <item>0</item>
     </integer-array>
 
-    <!-- Array of hysteresis constraint values for darkening, represented as tenths of a
-         percent. The length of this array is assumed to be one greater than
-         config_dynamicHysteresisLuxLevels. The darkening threshold is calculated as
-         lux * (1.0f - CONSTRAINT_VALUE). When the current lux is lower than this threshold,
-         the screen brightness is recalculated. See the config_dynamicHysteresisLuxLevels
-         description for how the constraint value is chosen. -->
-    <integer-array name="config_dynamicHysteresisDarkLevels">
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>200</item>
-        <item>300</item>
-        <item>400</item>
-        <item>400</item>
-        <item>400</item>
-        <item>400</item>
-        <item>400</item>
-        <item>400</item>
-        <item>500</item>
-        <item>500</item>
-    </integer-array>
-
-    <!-- Array of ambient lux threshold values. This is used for determining hysteresis constraint
-         values by calculating the index to use for lookup and then setting the constraint value
-         to the corresponding value of the array. The new brightening hysteresis constraint value
-         is the n-th element of config_dynamicHysteresisBrightLevels, and the new darkening
-         hysteresis constraint value is the n-th element of config_dynamicHysteresisDarkLevels.
-
-         The (zero-based) index is calculated as follows: (MAX is the largest index of the array)
-         condition                      calculated index
-         value < lux[0]                 0
-         lux[n] <= value < lux[n+1]     n+1
-         lux[MAX] <= value              MAX+1 -->
-    <integer-array name="config_dynamicHysteresisLuxLevels">
-        <item>1</item>
-        <item>4</item>
-        <item>12</item>
-        <item>20</item>
-        <item>40</item>
-        <item>65</item>
-        <item>95</item>
-        <item>140</item>
-        <item>200</item>
-        <item>350</item>
-        <item>650</item>
-        <item>1300</item>
-        <item>2000</item>
-        <item>3300</item>
-        <item>6000</item>
-        <item>10000</item>
+    <integer-array name="config_screenDarkeningThresholds">
+        <item>0</item>
     </integer-array>
 
     <!-- Screen brightness used to dim the screen when the user activity
@@ -350,17 +365,12 @@
          when adapting to brighter or darker environments.  This parameter controls how quickly
          brightness changes occur in response to an observed change in light level that exceeds the
          hysteresis threshold. -->
-    <integer name="config_autoBrightnessBrighteningLightDebounce">2000</integer>
-    <integer name="config_autoBrightnessDarkeningLightDebounce">4000</integer>
+    <integer name="config_autoBrightnessBrighteningLightDebounce">1000</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">1000</integer>
 
     <!-- The maximum range of gamma adjustment possible using the screen
          auto-brightness adjustment setting. -->
     <fraction name="config_autoBrightnessAdjustmentMaxGamma">300%</fraction>
-
-    <!-- Amount of time it takes for the light sensor to warm up in milliseconds.
-         For this time after the screen turns on, the Power Manager
-         will not debounce light sensor readings -->
-    <integer name="config_lightSensorWarmupTime">200</integer>
 
     <!-- Whether the always on display mode is available. -->
     <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>

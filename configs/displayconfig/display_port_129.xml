@@ -32,4 +32,58 @@
             </point>
         </sdrHdrRatioMap>
     </highBrightnessMode>
+    <ambientBrightnessChangeThresholds>
+        <!-- MIUI V14.0.5.0 adds 4/5/10/30/100/400/600/1000 lux at
+             0/2/10/30/100/800/2000/4000 lux. Android uses percentages.
+             Within each subrange [a,b), balance the relative errors of
+             the trigger lux at a and b against the stock additive rule. -->
+        <brighteningThresholds>
+            <minimum>4</minimum>
+            <brightnessThresholdPoints>
+                <brightnessThresholdPoint><threshold>0</threshold><percentage>0</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>2</threshold><percentage>227.85</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>2.4</threshold><percentage>189.26</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>2.9</threshold><percentage>156.79</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>3.5</threshold><percentage>128.8</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>4.3</threshold><percentage>104.72</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>5.3</threshold><percentage>84.58</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>6.6</threshold><percentage>68.04</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>8.2</threshold><percentage>55.29</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>10</threshold><percentage>87.76</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>13</threshold><percentage>67.39</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>17</threshold><percentage>51.85</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>22</threshold><percentage>39.13</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>30</threshold><percentage>87.76</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>39</threshold><percentage>67.39</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>51</threshold><percentage>51.11</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>68</threshold><percentage>38.52</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>90</threshold><percentage>31.65</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>100</threshold><percentage>87.76</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>130</threshold><percentage>67.39</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>170</threshold><percentage>51.29</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>225</threshold><percentage>38.67</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>300</threshold><percentage>28.71</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>410</threshold><percentage>20.87</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>570</threshold><percentage>14.97</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>800</threshold><percentage>43.8</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>1050</threshold><percentage>33.16</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>1400</threshold><percentage>25</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>1850</threshold><percentage>20.81</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>2000</threshold><percentage>25.78</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>2750</threshold><percentage>18.95</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>3700</threshold><percentage>15.6</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>4000</threshold><percentage>20.69</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>6000</threshold><percentage>13.82</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>9000</threshold><percentage>8.84</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>15000</threshold><percentage>4.97</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>30000</threshold><percentage>2.15</percentage></brightnessThresholdPoint>
+            </brightnessThresholdPoints>
+        </brighteningThresholds>
+        <darkeningThresholds>
+            <brightnessThresholdPoints>
+                <brightnessThresholdPoint><threshold>0</threshold><percentage>80</percentage></brightnessThresholdPoint>
+                <brightnessThresholdPoint><threshold>10</threshold><percentage>50</percentage></brightnessThresholdPoint>
+            </brightnessThresholdPoints>
+        </darkeningThresholds>
+    </ambientBrightnessChangeThresholds>
 </displayConfiguration>
