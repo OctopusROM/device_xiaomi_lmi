@@ -41,3 +41,6 @@ TARGET_INCLUDE_AXFX := false
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="lmi-user 12 RKQ1.211001.001 V14.0.1.0.SJKMIXM release-keys" \
     BuildFingerprint=Redmi/lmi/lmi:12/RKQ1.211001.001/V14.0.1.0.SJKMIXM:user/release-keys
+
+PRODUCT_SYSTEM_PROPERTIES += \
+    lineage.updater.uri=https://raw.githubusercontent.com/OctopusROM/rom_build/main/lmi.json
