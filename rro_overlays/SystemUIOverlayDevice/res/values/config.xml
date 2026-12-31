@@ -34,4 +34,8 @@
 
     <!-- Goodix reports a finger on the sensor with vendor acquired code 22. -->
     <integer name="config_udfpsVendorCode">22</integer>
+
+    <!-- Default screenshot editor component -->
+    <string name="config_preferredScreenshotEditor" translatable="false">org.uwuaosp.prism2/org.uwuaosp.prism2.EditorActivity</string>
+    <string name="config_screenshotEditor" translatable="false">org.uwuaosp.prism2/org.uwuaosp.prism2.EditorActivity</string>
 </resources>

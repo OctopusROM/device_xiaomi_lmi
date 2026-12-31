@@ -1,0 +1,11 @@
+//
+// SPDX-FileCopyrightText: The uwuAOSP Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app_import {
+    name: "uwuPrism2",
+    apk: "uwuPrism2.apk",
+    default_dev_cert: true,
+    product_specific: true,
+}
