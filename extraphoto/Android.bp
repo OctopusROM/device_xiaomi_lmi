@@ -1,0 +1,59 @@
+//
+// Copyright (C) 2026 The LineageOS Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app_import {
+    name: "MiuiExtraPhoto",
+    owner: "xiaomi",
+    apk: "MiuiExtraPhoto.apk",
+    certificate: "platform",
+    privileged: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "miui_extraphoto_gson",
+        "miuiextraphoto-default-permissions.xml",
+        "miuiextraphoto-gson.xml",
+        "miuiextraphoto-hiddenapi-package-whitelist.xml",
+        "privapp-permissions-miuiextraphoto.xml",
+    ],
+}
+
+dex_import {
+    name: "miui_extraphoto_gson",
+    stem: "gson",
+    owner: "xiaomi",
+    jars: ["gson.jar"],
+}
+
+prebuilt_etc_xml {
+    name: "miuiextraphoto-gson.xml",
+    src: "miuiextraphoto-gson.xml",
+    sub_dir: "permissions",
+    filename_from_src: true,
+}
+
+prebuilt_etc_xml {
+    name: "privapp-permissions-miuiextraphoto.xml",
+    src: "privapp-permissions-miuiextraphoto.xml",
+    sub_dir: "permissions",
+    filename_from_src: true,
+}
+
+prebuilt_etc_xml {
+    name: "miuiextraphoto-default-permissions.xml",
+    src: "miuiextraphoto-default-permissions.xml",
+    sub_dir: "default-permissions",
+    filename_from_src: true,
+}
+
+prebuilt_etc_xml {
+    name: "miuiextraphoto-hiddenapi-package-whitelist.xml",
+    src: "miuiextraphoto-hiddenapi-package-whitelist.xml",
+    sub_dir: "sysconfig",
+    filename_from_src: true,
+}
