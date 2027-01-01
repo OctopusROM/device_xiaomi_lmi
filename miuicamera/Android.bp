@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Reassemble the original APK before adding the three app-private providers.
+// Drop stale v1 signatures; merge_zips also discards the old APK signing block.
+genrule {
+    name: "lmi_miuicamera_apk",
+    tools: ["merge_zips"],
+    srcs: [
+        "MiuiCamera.apk.00",
+        "MiuiCamera.apk.01",
+        "algorithms.zip",
+    ],
+    out: ["MiuiCamera.apk"],
+    cmd: "cat $(location MiuiCamera.apk.00) $(location MiuiCamera.apk.01) > $(genDir)/base.apk && " +
+        "$(location merge_zips) -stripFile META-INF/ANDROID.RSA -stripFile META-INF/ANDROID.SF " +
+        "-stripFile META-INF/MANIFEST.MF $(out) $(genDir)/base.apk $(location algorithms.zip)",
+}
+
+android_app_import {
+    name: "MiuiCamera",
+    owner: "xiaomi",
+    apk: ":lmi_miuicamera_apk",
+    default_dev_cert: true,
+    privileged: true,
+    overrides: [
+        "Camera2",
+        "GoogleCameraGo",
+        "Snap",
+    ],
+    // miui-cameraopt is optional and requires MIUI's system_server.
+    optional_uses_libs: [
+        "miui-cameraopt",
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "MiuiExtraPhoto",
+        "libcamera_algoup_jni.xiaomi",
+        "libcamera_mianode_jni.xiaomi",
+        "libmicampostproc_client",
+    ],
+}
+
+cc_defaults {
+    name: "lmi_camera_native",
+    owner: "xiaomi",
+    compile_multilib: "64",
+    system_ext_specific: true,
+    strip: {
+        none: true,
+    },
+    shared_libs: [
+        "libcutils",
+        "liblog",
+        "libutils",
+    ],
+}
+
+cc_defaults {
+    name: "lmi_camera_jni",
+    defaults: ["lmi_camera_native"],
+    shared_libs: [
+        "libandroid",
+        "libbinder",
+        "libcamera_client",
+        "libcamera_metadata",
+        "libgui",
+        "libmedia_jni_utils",
+        "libui",
+        "libvndksupport",
+    ],
+}
+
+cc_prebuilt_library_shared {
+    name: "libcamera_algoup_jni.xiaomi",
+    defaults: ["lmi_camera_jni"],
+    srcs: ["lib64/libcamera_algoup_jni.xiaomi.so"],
+    shared_libs: [
+        "android.hidl.token@1.0-utils",
+        "libandroid_runtime",
+        "libbase",
+        "libnativehelper",
+        "libnativewindow",
+    ],
+}
+
+cc_prebuilt_library_shared {
+    name: "libcamera_mianode_jni.xiaomi",
+    defaults: ["lmi_camera_jni"],
+    srcs: ["lib64/libcamera_mianode_jni.xiaomi.so"],
+    shared_libs: ["libxml2"],
+}
+
+// The AlgoUp JNI dlopens this client or the existing vendor libmialgoengine.
+cc_prebuilt_library_shared {
+    name: "libmicampostproc_client",
+    defaults: ["lmi_camera_native"],
+    srcs: ["lib64/libmicampostproc_client.so"],
+    shared_libs: [
+        "libEGL",
+        "libGLESv2",
+        "libcamera_client",
+        "libcamera_metadata",
+        "libfmq",
+        "libgui",
+        "libhardware",
+        "libhidlbase",
+        "libmedia_jni_utils",
+        "libnativehelper",
+        "libnativewindow",
+        "libui",
+        "vendor.xiaomi.hardware.campostproc@1.0",
+    ],
+}
+
+cc_prebuilt_library_shared {
+    name: "vendor.xiaomi.hardware.campostproc@1.0",
+    defaults: ["lmi_camera_native"],
+    srcs: ["lib64/vendor.xiaomi.hardware.campostproc@1.0.so"],
+    shared_libs: [
+        "android.hardware.camera.common@1.0",
+        "libhidlbase",
+    ],
+}

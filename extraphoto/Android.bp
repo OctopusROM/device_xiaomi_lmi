@@ -8,8 +8,10 @@ android_app_import {
     name: "MiuiExtraPhoto",
     owner: "xiaomi",
     apk: "MiuiExtraPhoto.apk",
-    certificate: "platform",
+    default_dev_cert: true,
     privileged: true,
+    // The OEM gson.jar is dex-only. Register it with the package manager
+    // below; dex_import does not implement Soong's UsesLibraryDependency.
     enforce_uses_libs: false,
     dex_preopt: {
         enabled: false,
