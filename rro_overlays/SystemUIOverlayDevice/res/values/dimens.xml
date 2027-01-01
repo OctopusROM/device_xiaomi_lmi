@@ -20,6 +20,7 @@
     <dimen name="status_bar_header_height_keyguard">@*android:dimen/status_bar_height</dimen>
 
     <!-- Keep the left clock clear of the rounded display corner. -->
+    <dimen name="status_bar_left_clock_margin_start">4dp</dimen>
     <dimen name="status_bar_left_clock_starting_padding">4dp</dimen>
 
     <!-- Microns/ums (1000 um = 1mm) per pixel for the given device. If unspecified, UI that
