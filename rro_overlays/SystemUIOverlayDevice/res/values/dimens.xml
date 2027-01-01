@@ -19,8 +19,10 @@
     <!-- Height of the status bar header bar when on Keyguard -->
     <dimen name="status_bar_header_height_keyguard">@*android:dimen/status_bar_height</dimen>
 
-    <!-- Keep the left clock clear of the rounded display corner. -->
-    <dimen name="status_bar_left_clock_margin_start">4dp</dimen>
+    <!-- Keep status bar and rounded-display content clear of the rounded corner. -->
+    <dimen name="rounded_corner_content_padding">18dp</dimen>
+
+    <!-- Match Clock.reloadDimens() (status_bar_clock_starting_padding = 4dp) from first inflation. -->
     <dimen name="status_bar_left_clock_starting_padding">4dp</dimen>
 
     <!-- Microns/ums (1000 um = 1mm) per pixel for the given device. If unspecified, UI that
