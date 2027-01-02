@@ -36,6 +36,12 @@ directories. The importer verifies all three source APKs, trims trailing
 space in the two feature XMLs and splits the camera into two Git-sized
 pieces. Soong rejoins them and merges the OCR provider from MiuiScanner
 and the AI vision provider and MNN from MiuiExtraPhoto into the camera APK.
+At build time `lmi_camera_fix_audio.py` restores the zero-version branch
+of `Lc0/a;->b()Z` in the primary DEX. Otherwise even a negative capability
+probe makes video preview instantiate MIUI's missing `AudioParaManger`.
+The original APK parts remain unchanged. Recheck the method and its callers
+before accepting a new DEX hash; the fix must not disable supported versions.
+
 MiuiExtraPhoto 2.2.0.1.0 contains its own document JNI and needs the matching
 `gson.jar`. The system-side camera JNI and postprocessing client are from
 `system_ext/lib64`. The importer drops only the obsolete `libhidltransport.so`
@@ -49,6 +55,9 @@ both lmi and lmipro, test first launch without MIUI Security Center, front
 camera pop-up and recording, rear photo capture and lens switching, portrait,
 slow motion, document/ID-card editing, watermarks and reopening saved photos.
 Check linker errors, permission denials and camera provider crashes.
+In particular, switch from Photo to Video (1080p30) before pressing Record.
+Check that the preview and controls become active, then record a short clip
+and play it back with sound.
 
 The camera's optional MIUI CameraOpt service is not part of AOSP. This
 donor does not declare the AIDL MiSys service used to write custom watermark

@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Reassemble the original APK before adding the three app-private providers.
+python_binary_host {
+    name: "lmi_camera_fix_audio",
+    srcs: ["lmi_camera_fix_audio.py"],
+}
+
+// Replace the primary DEX and add the three app-private providers.
 // Drop stale v1 signatures; merge_zips also discards the old APK signing block.
 genrule {
     name: "lmi_miuicamera_apk",
-    tools: ["merge_zips"],
+    tools: [
+        "lmi_camera_fix_audio",
+        "merge_zips",
+    ],
     srcs: [
         "MiuiCamera.apk.00",
         "MiuiCamera.apk.01",
@@ -12,8 +20,10 @@ genrule {
     ],
     out: ["MiuiCamera.apk"],
     cmd: "cat $(location MiuiCamera.apk.00) $(location MiuiCamera.apk.01) > $(genDir)/base.apk && " +
+        "$(location lmi_camera_fix_audio) $(genDir)/base.apk $(genDir)/audio.zip && " +
         "$(location merge_zips) -stripFile META-INF/ANDROID.RSA -stripFile META-INF/ANDROID.SF " +
-        "-stripFile META-INF/MANIFEST.MF $(out) $(genDir)/base.apk $(location algorithms.zip)",
+        "-stripFile META-INF/MANIFEST.MF -stripFile classes.dex -zipToNotStrip $(genDir)/audio.zip " +
+        "$(out) $(genDir)/base.apk $(genDir)/audio.zip $(location algorithms.zip)",
 }
 
 android_app_import {
