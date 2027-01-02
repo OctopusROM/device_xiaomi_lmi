@@ -6,7 +6,7 @@
 # dependencies = []
 # ///
 
-"""Build-time DEX and resource patcher for lmi's 307 MiuiCamera APK.
+"""Build-time DEX patcher and resource verifier for lmi's 307 MiuiCamera APK.
 
 Applies targeted, byte-verified compatibility fixes for lmi on AOSP:
 1. classes.dex:
@@ -24,7 +24,6 @@ Applies targeted, byte-verified compatibility fixes for lmi on AOSP:
 3. Leica watermark DEX (emitted as classes2.dex):
    - Supplies the JPEG-capable replacement Lna/c; ahead of classes3.dex in ART's
      multidex lookup order, shifting original classes2..7.dex to classes3..8.dex.
-4. Restore the missing ic_cv_logo drawables from the same OTA's MiuiExtraPhoto.
 """
 
 from __future__ import annotations
@@ -46,10 +45,10 @@ CLASSES2_SHA256: Final = (
 RESOURCES_SHA256: Final = (
     "7cc5177fefa53a08fa0b4a8c900e8da6e1b7a8e7c016f14c41d1276bea290b09"
 )
-LOGO_SHA256: Final = "eaa6a2f15e4bd32aeddf9b8df3c3b2d3cdc2fda1c08c94ec53d335156082114a"
-LOGO_PATHS: Final = (("res/CKx.xml", "res/CK.webp"), ("res/Mi5.xml", "res/Mi.webp"))
+LOGO_PATHS: Final = ("res/CKx.xml", "res/Mi5.xml")
 ORIG_DEX_COUNT: Final = 7
-ARG_COUNT: Final = 5
+PATCH_ARG_COUNT: Final = 4
+CHECK_ARG_COUNT: Final = 3
 
 
 @dataclass(frozen=True)
@@ -160,32 +159,30 @@ def apply_patches(
     return bytes(dex)
 
 
-def camera_resources(source: ZipFile) -> bytes:
-    """Redirect both white XML placeholders without moving string pool offsets."""
-    table = source.read("resources.arsc")
+def check_resources(apk: ZipFile) -> None:
+    """Check both Leica paths after merging, not just on the donor input."""
+    table = apk.read("resources.arsc")
     if hashlib.sha256(table).hexdigest() != RESOURCES_SHA256:
         sys.exit("Unexpected MiuiCamera resource table: recheck Leica drawable IDs")
-    for old, new in LOGO_PATHS:
-        if old not in source.namelist() or new in source.namelist():
-            sys.exit(f"Unexpected MiuiCamera drawable layout: {old} -> {new}")
-        if len(old) != len(new) or table.count(old.encode()) != 1:
-            sys.exit(f"Invalid resource string substitution: {old} -> {new}")
-        table = table.replace(old.encode(), new.encode())
-    return table
+    # af.d.getDrawable delegates these IDs to df.a, which prefixes the
+    # resource path with obfu_res/ and opens the result via AssetManager.
+    names = apk.namelist()
+    for path in LOGO_PATHS:
+        for entry in (path, f"assets/obfu_res/{path}"):
+            if names.count(entry) != 1 or not apk.read(entry):
+                sys.exit(f"Missing, empty or duplicate MiuiCamera drawable: {entry}")
 
 
 def main() -> None:
-    """Emit patched resources and reindexed DEX files for merge_zips."""
-    if len(sys.argv) != ARG_COUNT:
-        sys.exit(
-            "Usage: lmi_camera_patch_dex.py base.apk leica.jar extra.apk patch.zip",
-        )
-    _, apk_path, leica_jar_path, extra_path, output_path = sys.argv
-
-    with ZipFile(extra_path) as extra:
-        logo = extra.read("assets/cloud_watermark/leica/88/leica.webp")
-    if hashlib.sha256(logo).hexdigest() != LOGO_SHA256:
-        sys.exit("Unexpected MiuiExtraPhoto Leica artwork")
+    """Emit reindexed DEX files or verify the merged camera APK."""
+    if len(sys.argv) == CHECK_ARG_COUNT and sys.argv[1] == "--check-resources":
+        with ZipFile(sys.argv[2]) as apk:
+            check_resources(apk)
+        return
+    if len(sys.argv) != PATCH_ARG_COUNT:
+        usage = "base.apk leica.jar patch.zip | --check-resources camera.apk"
+        sys.exit(f"Usage: {sys.argv[0]} {usage}")
+    _, apk_path, leica_jar_path, output_path = sys.argv
 
     with ZipFile(leica_jar_path) as leica_jar:
         leica_dex = leica_jar.read("classes.dex")
@@ -193,7 +190,6 @@ def main() -> None:
         sys.exit("leica_dex.jar does not contain a valid classes.dex")
 
     with ZipFile(apk_path) as source:
-        table = camera_resources(source)
         expected = ["classes.dex"]
         expected.extend(f"classes{i}.dex" for i in range(2, ORIG_DEX_COUNT + 1))
         actual = [
@@ -221,9 +217,6 @@ def main() -> None:
         ]
 
     with ZipFile(output_path, "w") as target:
-        target.writestr(ZipInfo("resources.arsc"), table)
-        for _, path in LOGO_PATHS:
-            target.writestr(ZipInfo(path), logo)
         target.writestr(ZipInfo("classes.dex"), patched_dex1)
         target.writestr(ZipInfo("classes2.dex"), leica_dex)
         target.writestr(ZipInfo("classes3.dex"), patched_dex2)

@@ -33,7 +33,8 @@ java_library {
     },
 }
 
-// Restore the Leica artwork, patch the DEX files and add the three private providers.
+// Patch only DEX files and add the three private providers. The camera loads
+// Leica vectors from assets/obfu_res/ using the original resource table paths.
 // Drop stale v1 signatures; merge_zips also discards the old APK signing block.
 genrule {
     name: "lmi_miuicamera_apk",
@@ -45,7 +46,6 @@ genrule {
         "MiuiCamera.apk.00",
         "MiuiCamera.apk.01",
         "algorithms.zip",
-        ":lmi_extraphoto_watermark_source",
     ],
     device_common_srcs: [
         ":lmi_camera_leica_dex",
@@ -53,14 +53,14 @@ genrule {
     out: ["MiuiCamera.apk"],
     cmd: "cat $(location MiuiCamera.apk.00) $(location MiuiCamera.apk.01) > $(genDir)/base.apk && " +
         "$(location lmi_camera_patch_dex) $(genDir)/base.apk $(location :lmi_camera_leica_dex) " +
-        "$(location :lmi_extraphoto_watermark_source) $(genDir)/patch.zip && " +
+        "$(genDir)/patch.zip && " +
         "$(location merge_zips) -stripFile META-INF/ANDROID.RSA -stripFile META-INF/ANDROID.SF " +
-        "-stripFile META-INF/MANIFEST.MF -stripFile resources.arsc " +
-        "-stripFile res/CKx.xml -stripFile res/Mi5.xml " +
+        "-stripFile META-INF/MANIFEST.MF " +
         "-stripFile classes.dex -stripFile classes2.dex -stripFile classes3.dex " +
         "-stripFile classes4.dex -stripFile classes5.dex -stripFile classes6.dex " +
         "-stripFile classes7.dex -zipToNotStrip $(genDir)/patch.zip " +
-        "$(out) $(genDir)/base.apk $(genDir)/patch.zip $(location algorithms.zip)",
+        "$(out) $(genDir)/base.apk $(genDir)/patch.zip $(location algorithms.zip) && " +
+        "$(location lmi_camera_patch_dex) --check-resources $(out)",
 }
 
 android_app_import {

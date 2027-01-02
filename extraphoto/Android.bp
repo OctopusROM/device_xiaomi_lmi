@@ -4,12 +4,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-// Use the unmodified OTA asset, not the installed/re-signed application.
-filegroup {
-    name: "lmi_extraphoto_watermark_source",
-    srcs: ["MiuiExtraPhoto.apk"],
-}
-
 android_app_import {
     name: "MiuiExtraPhoto",
     owner: "xiaomi",

@@ -57,11 +57,13 @@ patches to the donor APK while leaving the original APK parts unchanged:
   preserving EXIF orientation and focal/exposure metadata, and updating output
   dimensions) without altering `Llmi;.o6()` (`Lcd/b;.v2()`) for other
   subsystems. The Java stubs are compile-time dependencies only.
-- The donor's `ic_cv_logo` and `ic_cv_logo_p3` are plain white shapes.
-  Restore the red roundel from `assets/cloud_watermark/leica/88/leica.webp`
-  inside the **same OTA's** `extraphoto/MiuiExtraPhoto.apk`. Keep the two
-  drawable IDs and string lengths unchanged so preview and JPEG rendering
-  resolve the same artwork. No network or installed gallery is involved.
+- Keep the donor resource table and both copies of `res/CKx.xml` and
+  `res/Mi5.xml`. Android's default `Resources` only sees white placeholders.
+  MiuiCamera's `af.d.getDrawable` resolves `ic_cv_logo` (menu preview) and
+  `ic_cv_logo_p3` (P3 JPEG) via `df.a` under `assets/obfu_res/`. Changing
+  either path breaks that lookup. The genrule checks the **merged** APK;
+  to check a built or pulled APK separately, run
+  `python3 miuicamera/lmi_camera_patch_dex.py --check-resources MiuiCamera.apk`.
 
 Recheck the patched offsets, callers, stub signatures, resource paths and
 image before accepting new donor hashes.
