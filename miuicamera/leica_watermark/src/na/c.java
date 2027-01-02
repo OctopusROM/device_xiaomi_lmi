@@ -105,7 +105,7 @@ public final class c {
     }
 
     public static void d(ph.q taskData) {
-        if (taskData == null || taskData.q == null || !taskData.q.a) {
+        if (taskData == null || taskData.q == null) {
             return;
         }
         byte[] rawData = taskData.i;
@@ -114,6 +114,12 @@ public final class c {
         }
 
         boolean isJpeg = (rawData[0] == (byte) 0xFF) && (rawData[1] == (byte) 0xD8);
+        if (!taskData.q.a) {
+            if (isJpeg && taskData.c == 0) {
+                StillWatermark.apply(taskData, rawData);
+            }
+            return;
+        }
         try {
             process(taskData, rawData, isJpeg);
         } catch (RuntimeException | LinkageError | OutOfMemoryError t) {

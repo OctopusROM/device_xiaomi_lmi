@@ -57,6 +57,14 @@ patches to the donor APK while leaving the original APK parts unchanged:
   preserving EXIF orientation and focal/exposure metadata, and updating output
   dimensions) without altering `Llmi;.o6()` (`Lcd/b;.v2()`) for other
   subsystems. The Java stubs are compile-time dependencies only.
+- For single JPEGs (`shotType=0`), `n8.a.g` skips the donor's JPEG filter
+  path on Qualcomm. The YUV processor needs a hardware buffer and the JPEG
+  builder `n8.a.e` drops the punch-in item. `na.StillWatermark` instead
+  uses the shot's `ph.r` flags, device and time renderers (`oa.a`, `oa.b`)
+  and the selected punch-in bitmap (`Q.m`) with its capture coordinates.
+  It draws in display coordinates and retains the encoded dimensions and
+  EXIF rotation. Disabled, Leica, non-JPEG and parallel shots bypass it.
+  Keep the template owned by the preview; do not query location on save.
 - Keep the donor resource table and both copies of `res/CKx.xml` and
   `res/Mi5.xml`. Android's default `Resources` only sees white placeholders.
   MiuiCamera's `af.d.getDrawable` resolves `ic_cv_logo` (menu preview) and
@@ -92,6 +100,11 @@ Choose Leica watermark and verify the preview and a saved rear-camera
 JPEG in the gallery: look for the red badge, model, focal length, aperture,
 shutter and ISO. Check portrait/landscape rotation, square crop and a second
 shot with watermark off. The second image must not have a border.
+
+In normal Photo mode, check the original saved JPEG, not just the viewfinder:
+try Standard with device only, time only and both, then Punch-in with two
+different templates. Test top and bottom positions in portrait and landscape.
+Switch back to Leica and Off to rule out leftover layers.
 
 The camera's optional MIUI CameraOpt service is not part of AOSP. This
 donor does not declare the AIDL MiSys service used to write custom watermark

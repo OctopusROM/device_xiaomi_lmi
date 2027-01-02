@@ -3,6 +3,14 @@
 package cd;
 
 public final class b {
+    public static boolean Y1() { return false; }
+
+    public static boolean Z1() { return false; }
+
+    public String z() { return null; }
+
+    public String A() { return null; }
+
     public static b D() {
         return null;
     }

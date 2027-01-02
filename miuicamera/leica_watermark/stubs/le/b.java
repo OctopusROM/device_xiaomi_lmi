@@ -3,6 +3,8 @@
 package le;
 
 public final class b {
+    public void N(java.io.InputStream in, java.io.OutputStream out) throws java.io.IOException {}
+
     public String e(String tag) {
         return null;
     }
