@@ -36,11 +36,35 @@ directories. The importer verifies all three source APKs, trims trailing
 space in the two feature XMLs and splits the camera into two Git-sized
 pieces. Soong rejoins them and merges the OCR provider from MiuiScanner
 and the AI vision provider and MNN from MiuiExtraPhoto into the camera APK.
-At build time `lmi_camera_fix_audio.py` restores the zero-version branch
-of `Lc0/a;->b()Z` in the primary DEX. Otherwise even a negative capability
-probe makes video preview instantiate MIUI's missing `AudioParaManger`.
-The original APK parts remain unchanged. Recheck the method and its callers
-before accepting a new DEX hash; the fix must not disable supported versions.
+At build time `lmi_camera_patch_dex.py` applies targeted, byte-verified DEX
+patches to the donor APK while leaving the original APK parts unchanged:
+
+- `classes.dex`: restores the zero-version branch of `Lc0/a;->b()Z` so video
+  preview does not instantiate MIUI's missing `AudioParaManger`, and redirects
+  four legacy beauty `shineType` branches (`"4"`, `"6"`, `"9"`, `"11"`) in
+  `Lf1/h1;.c` that require HAL JSON beauty (`optionconfig.supported`), which
+  lmi's HAL does not implement.
+- `classes2.dex` (reindexed to `classes3.dex`): `Lza/c;.n` queries the
+  static `com.xiaomi.camera.supportedfeatures.beautyVersion` characteristic
+  directly. It is 3 on lmi, but is not a writable capture request key. The
+  donor mistook its absence from the request list for version 2 and emitted
+  type `"1"`, which `FragmentBeauty` rejects. Other request keys are unchanged.
+  `Lza/q1;.k` and `Lza/p1;.onCaptureCompleted` also wait for and attach
+  `TotalCaptureResult` for the app's Leica watermark path on Qualcomm.
+- `leica_watermark/` (`lmi_camera_leica_dex`, emitted as `classes2.dex` ahead
+  of `classes3.dex`): provides a JPEG-capable `na.c` so app-side Leica
+  watermarking runs on lmi's HAL JPEG still captures (decoding JPEG to I420,
+  preserving EXIF orientation and focal/exposure metadata, and updating output
+  dimensions) without altering `Llmi;.o6()` (`Lcd/b;.v2()`) for other
+  subsystems. The Java stubs are compile-time dependencies only.
+- The donor's `ic_cv_logo` and `ic_cv_logo_p3` are plain white shapes.
+  Restore the red roundel from `assets/cloud_watermark/leica/88/leica.webp`
+  inside the **same OTA's** `extraphoto/MiuiExtraPhoto.apk`. Keep the two
+  drawable IDs and string lengths unchanged so preview and JPEG rendering
+  resolve the same artwork. No network or installed gallery is involved.
+
+Recheck the patched offsets, callers, stub signatures, resource paths and
+image before accepting new donor hashes.
 
 MiuiExtraPhoto 2.2.0.1.0 contains its own document JNI and needs the matching
 `gson.jar`. The system-side camera JNI and postprocessing client are from
@@ -58,6 +82,14 @@ Check linker errors, permission denials and camera provider crashes.
 In particular, switch from Photo to Video (1080p30) before pressing Record.
 Check that the preview and controls become active, then record a short clip
 and play it back with sound.
+
+In Photo and Portrait, open the beauty/filter panel on both cameras, move
+the smoothing slider, select a filter and return to preview. Check front
+Night mode as well. There should be no `unknown beauty type` exception.
+Choose Leica watermark and verify the preview and a saved rear-camera
+JPEG in the gallery: look for the red badge, model, focal length, aperture,
+shutter and ISO. Check portrait/landscape rotation, square crop and a second
+shot with watermark off. The second image must not have a border.
 
 The camera's optional MIUI CameraOpt service is not part of AOSP. This
 donor does not declare the AIDL MiSys service used to write custom watermark

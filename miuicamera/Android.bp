@@ -1,29 +1,66 @@
 // SPDX-License-Identifier: Apache-2.0
 
 python_binary_host {
-    name: "lmi_camera_fix_audio",
-    srcs: ["lmi_camera_fix_audio.py"],
+    name: "lmi_camera_patch_dex",
+    srcs: ["lmi_camera_patch_dex.py"],
 }
 
-// Replace the primary DEX and add the three app-private providers.
+// Compile-only stubs for obfuscated MiuiCamera symbols referenced by na.c.
+java_library {
+    name: "lmi_camera_leica_stubs",
+    srcs: ["leica_watermark/stubs/**/*.java"],
+    sdk_version: "current",
+    min_sdk_version: "29",
+    lint: {
+        enabled: false,
+    },
+}
+
+// JPEG-capable replacement na.c compiled to DEX and prepended ahead of the
+// original classes2.dex so ART loads it in place of the YUV-only upstream class.
+java_library {
+    name: "lmi_camera_leica_dex",
+    srcs: ["leica_watermark/src/**/*.java"],
+    libs: ["lmi_camera_leica_stubs"],
+    sdk_version: "current",
+    min_sdk_version: "29",
+    compile_dex: true,
+    optimize: {
+        enabled: false,
+    },
+    lint: {
+        enabled: false,
+    },
+}
+
+// Restore the Leica artwork, patch the DEX files and add the three private providers.
 // Drop stale v1 signatures; merge_zips also discards the old APK signing block.
 genrule {
     name: "lmi_miuicamera_apk",
     tools: [
-        "lmi_camera_fix_audio",
+        "lmi_camera_patch_dex",
         "merge_zips",
     ],
     srcs: [
         "MiuiCamera.apk.00",
         "MiuiCamera.apk.01",
         "algorithms.zip",
+        ":lmi_extraphoto_watermark_source",
+    ],
+    device_common_srcs: [
+        ":lmi_camera_leica_dex",
     ],
     out: ["MiuiCamera.apk"],
     cmd: "cat $(location MiuiCamera.apk.00) $(location MiuiCamera.apk.01) > $(genDir)/base.apk && " +
-        "$(location lmi_camera_fix_audio) $(genDir)/base.apk $(genDir)/audio.zip && " +
+        "$(location lmi_camera_patch_dex) $(genDir)/base.apk $(location :lmi_camera_leica_dex) " +
+        "$(location :lmi_extraphoto_watermark_source) $(genDir)/patch.zip && " +
         "$(location merge_zips) -stripFile META-INF/ANDROID.RSA -stripFile META-INF/ANDROID.SF " +
-        "-stripFile META-INF/MANIFEST.MF -stripFile classes.dex -zipToNotStrip $(genDir)/audio.zip " +
-        "$(out) $(genDir)/base.apk $(genDir)/audio.zip $(location algorithms.zip)",
+        "-stripFile META-INF/MANIFEST.MF -stripFile resources.arsc " +
+        "-stripFile res/CKx.xml -stripFile res/Mi5.xml " +
+        "-stripFile classes.dex -stripFile classes2.dex -stripFile classes3.dex " +
+        "-stripFile classes4.dex -stripFile classes5.dex -stripFile classes6.dex " +
+        "-stripFile classes7.dex -zipToNotStrip $(genDir)/patch.zip " +
+        "$(out) $(genDir)/base.apk $(genDir)/patch.zip $(location algorithms.zip)",
 }
 
 android_app_import {
